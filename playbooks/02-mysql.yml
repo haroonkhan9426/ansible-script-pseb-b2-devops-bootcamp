@@ -1,0 +1,34 @@
+# 02-mysql.yml: install MySQL, then create the app's database and user
+- name: Install MySQL
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install MySQL server and the Python library Ansible needs to talk to it
+      ansible.builtin.apt:
+        name:
+          - mysql-server
+          - python3-pymysql
+        state: present
+
+    - name: Make sure MySQL is running and starts on boot
+      ansible.builtin.service:
+        name: mysql
+        state: started
+        enabled: true
+
+    - name: Create the database
+      ansible.mysql.mysql_db:
+        name: "{{ db_name }}"
+        state: present
+        login_unix_socket: /run/mysqld/mysqld.sock   # root logs in through the socket on Ubuntu
+
+    - name: Create the database user
+      ansible.mysql.mysql_user:
+        name: "{{ db_user }}"
+        password: "{{ db_password }}"
+        host: localhost
+        priv: "{{ db_name }}.*:ALL"
+        state: present
+        login_unix_socket: /run/mysqld/mysqld.sock
+      no_log: true                   # keep the password out of the output

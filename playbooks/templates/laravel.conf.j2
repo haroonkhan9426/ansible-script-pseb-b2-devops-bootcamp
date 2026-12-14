@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+# Nginx site for Laravel. app_dir and php_version come from group_vars/all.yml.
+
+server {
+    listen 80 default_server;
+    server_name _;
+
+    root {{ app_dir }}/public;
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php{{ php_version }}-fpm.sock;
+    }
+
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+}

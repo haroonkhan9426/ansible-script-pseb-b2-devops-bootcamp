@@ -1,0 +1,42 @@
+# 04-nginx.yml: install Nginx and point it at the Laravel app
+- name: Install Nginx
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Write the Laravel site config from a template
+      ansible.builtin.template:
+        src: laravel.conf.j2   # Ansible looks in playbooks/templates/
+        dest: /etc/nginx/sites-available/laravel.conf
+        mode: "0644"
+      notify: Reload Nginx            # run the handler only if this file changed
+
+    - name: Enable the Laravel site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/laravel.conf
+        dest: /etc/nginx/sites-enabled/laravel.conf
+        state: link
+      notify: Reload Nginx
+
+    - name: Disable the default "Welcome to nginx" site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload Nginx
+
+    - name: Make sure Nginx is running and starts on boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

@@ -1,0 +1,26 @@
+# 03-php.yml: install PHP-FPM, the PHP extensions Laravel needs, and Composer
+- name: Install PHP
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install PHP-FPM, extensions and Composer
+      ansible.builtin.apt:
+        name:
+          - "php{{ php_version }}-fpm"
+          - "php{{ php_version }}-mysql"
+          - "php{{ php_version }}-sqlite3"
+          - "php{{ php_version }}-mbstring"
+          - "php{{ php_version }}-xml"
+          - "php{{ php_version }}-curl"
+          - "php{{ php_version }}-zip"
+          - "php{{ php_version }}-bcmath"
+          - "php{{ php_version }}-intl"
+          - composer
+        state: present
+
+    - name: Make sure PHP-FPM is running and starts on boot
+      ansible.builtin.service:
+        name: "php{{ php_version }}-fpm"
+        state: started
+        enabled: true

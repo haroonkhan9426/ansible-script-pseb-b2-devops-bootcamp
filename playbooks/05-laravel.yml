@@ -1,0 +1,51 @@
+# 05-laravel.yml: create the Laravel app, connect it to MySQL, run migrations
+- name: Deploy Laravel
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Create a new Laravel project (skipped if it already exists)
+      ansible.builtin.command:
+        cmd: "composer create-project --no-interaction --prefer-dist laravel/laravel {{ app_dir }}"
+        creates: "{{ app_dir }}/artisan"   # makes this command idempotent
+      environment:
+        COMPOSER_ALLOW_SUPERUSER: "1"
+
+    - name: Point Laravel at MySQL in the .env file
+      ansible.builtin.lineinfile:
+        path: "{{ app_dir }}/.env"
+        regexp: "^#?\\s*{{ item.key }}="
+        line: "{{ item.key }}={{ item.value }}"
+      loop:
+        - { key: APP_NAME, value: "{{ app_name }}" }
+        - { key: APP_URL, value: "{{ app_url }}" }
+        - { key: DB_CONNECTION, value: mysql }
+        - { key: DB_HOST, value: 127.0.0.1 }
+        - { key: DB_PORT, value: 3306 }
+        - { key: DB_DATABASE, value: "{{ db_name }}" }
+        - { key: DB_USERNAME, value: "{{ db_user }}" }
+        - { key: DB_PASSWORD, value: "{{ db_password }}" }
+      loop_control:
+        label: "{{ item.key }}"        # show only the key, never the password
+
+    - name: Create the database tables
+      ansible.builtin.command:
+        cmd: php artisan migrate --force
+        chdir: "{{ app_dir }}"
+      register: migrate
+      changed_when: "'Nothing to migrate' not in migrate.stdout"
+
+    - name: Let the web server write to storage and cache folders
+      ansible.builtin.file:
+        path: "{{ app_dir }}/{{ item }}"
+        owner: www-data
+        group: www-data
+        recurse: true
+      loop:
+        - storage
+        - bootstrap/cache
+
+    - name: Check that the home page answers
+      ansible.builtin.uri:
+        url: http://localhost/
+        status_code: 200

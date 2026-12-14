@@ -1,0 +1,15 @@
+# 01-common.yml: basic packages every server needs
+- name: Prepare the server
+  hosts: web
+  become: true                       # run tasks as root (sudo)
+
+  tasks:
+    - name: Update the package list and install basic tools
+      ansible.builtin.apt:
+        name:
+          - curl
+          - unzip
+          - git
+        state: present
+        update_cache: true
+        cache_valid_time: 3600       # skip "apt update" if it ran in the last hour

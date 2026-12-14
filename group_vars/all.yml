@@ -1,0 +1,12 @@
+# group_vars/all.yml: the VALUES every playbook uses
+# Change them here, not inside the playbooks.
+
+php_version: "8.5"          # the PHP version that ships with Ubuntu 24.04
+
+app_name: laravel
+app_dir: /var/www/laravel   # where the Laravel app lives
+app_url: "http://{{ ansible_host }}"
+
+db_name: laravel
+db_user: laravel
+db_password: "ChangeMe-123"  # lab only: use Ansible Vault for real passwords

@@ -1,0 +1,4 @@
+# requirements.yml: extra collections this project needs
+# Install with: ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: ansible.mysql

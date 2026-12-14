@@ -1,0 +1,17 @@
+# site.yml: the main playbook. It runs the others in order.
+# Run it with: ansible-playbook site.yml
+
+- name: 1. Prepare the server
+  ansible.builtin.import_playbook: playbooks/01-common.yml
+
+- name: 2. Install MySQL and create the database
+  ansible.builtin.import_playbook: playbooks/02-mysql.yml
+
+- name: 3. Install PHP and Composer
+  ansible.builtin.import_playbook: playbooks/03-php.yml
+
+- name: 4. Install Nginx
+  ansible.builtin.import_playbook: playbooks/04-nginx.yml
+
+- name: 5. Deploy the Laravel app
+  ansible.builtin.import_playbook: playbooks/05-laravel.yml
